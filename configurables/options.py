@@ -10,6 +10,8 @@ from configurables.defres import Default
 # Speed hack for get_cls_options()
 _cls_db = {}
 
+_path_db = {}
+
 class Options_mixin():
     """
     Mixin class for those that contain configurable options.
@@ -338,6 +340,12 @@ class Options(Option, Options_mixin):
 
     def get_inheritance_path(self, owning_cls):
         """"""
+        try:
+            return _path_db[(self, owning_cls)]
+
+        except KeyError:
+            pass
+
         path = [self]
         try:
             _mro = None
@@ -350,6 +358,7 @@ class Options(Option, Options_mixin):
             # Done.
             pass
 
+        _path_db[(self, owning_cls)] = path
         return path
 
 
