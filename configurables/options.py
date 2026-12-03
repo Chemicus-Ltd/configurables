@@ -334,22 +334,54 @@ class Options(Option, Options_mixin):
         #for child in self.OPTIONS:
         for child in self._options.values():
             child.add_parent(parent)
-    
+
+
+    def get_inheritance_path(self, owning_cls):
+        """"""
+        path = [self]
+        try:
+            _mro = None
+
+            while True:
+                parent_obj, _mro = self.get_base_option(owning_cls, _mro)
+                path.append(parent_obj)
+            
+        except InheritedAttrError:
+            # Done.
+            pass
+
+        return path
+
 
     def get_inherited_options(self, owning_cls, _mro = None):
         """
         Build a dictionary of child Option objects that we contain, including those we inherit from any base classes of our owning class.
         """
-        # Get our base options.
-        try:
-            parent_obj, _mro = self.get_base_option(owning_cls, _mro)
-            parent_options = parent_obj.get_inherited_options(owning_cls, _mro)
+        # Get path
+        path = self.get_inheritance_path(owning_cls)
+
+        #raise Exception([part._root_cls for part in path])
+
+        options = {}
+        for part in reversed(path):
+            options = deepmerge.always_merger.merge(options, part._options)
+
+        return options
+
+    # def get_inherited_options(self, owning_cls, _mro = None):
+    #     """
+    #     Build a dictionary of child Option objects that we contain, including those we inherit from any base classes of our owning class.
+    #     """
+    #     # Get our base options.
+    #     try:
+    #         parent_obj, _mro = self.get_base_option(owning_cls, _mro)
+    #         parent_options = parent_obj.get_inherited_options(owning_cls, _mro)
             
-        except InheritedAttrError:
-            parent_options = {}
+    #     except InheritedAttrError:
+    #         parent_options = {}
             
-        # Merge the returned options with our own.
-        return deepmerge.always_merger.merge(parent_options, self._options)
+    #     # Merge the returned options with our own.
+    #     return deepmerge.always_merger.merge(parent_options, self._options)
     
     
     def get_options(self, owning_cls):
