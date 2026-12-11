@@ -10,7 +10,6 @@ from configurables.defres import Default
 # Speed hack for get_cls_options()
 _cls_db = {}
 
-_path_db = {}
 
 class Options_mixin():
     """
@@ -265,6 +264,8 @@ class Options(Option, Options_mixin):
             "exclude": exclude,
             "no_edit": no_edit,
         }
+        self._lookup_path_cache = {}
+
         Options_mixin.__init__(self, allow_unrecognised_options = allow_unrecognised_options)
         # Check that none of the arguments consumed by this constructor are Option objects.
         # This can be an easy mistake, where an Options object is created with a sub option
@@ -341,7 +342,7 @@ class Options(Option, Options_mixin):
     def get_inheritance_path(self, owning_cls):
         """"""
         try:
-            return _path_db[(self, owning_cls)]
+            return self._lookup_path_cache[owning_cls]
 
         except KeyError:
             pass
@@ -358,7 +359,7 @@ class Options(Option, Options_mixin):
             # Done.
             pass
 
-        _path_db[(self, owning_cls)] = path
+        self._lookup_path_cache[owning_cls] = path
         return path
 
 
